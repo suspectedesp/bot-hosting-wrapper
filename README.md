@@ -11,7 +11,6 @@ Version 2.0 uses bot-hosting.net's official [REST API](https://bot-hosting.net/a
 This is maintained by @suspectedesp on Github
 
 ## Table of Contents
-*Note: This navigation may only work on [Github](https://github.com/suspectedesp/bot-hosting-wrapper/)
 - [Installation](#installation)
 - [Usage](#usage)
 - [Upgrading from 1.x](#upgrading-from-1x)
