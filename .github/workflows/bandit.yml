@@ -20,6 +20,6 @@ jobs:
     steps:
       # Checks out the repository itself, and reports findings without failing the job.
       - name: Bandit Scan
-        uses: PyCQA/bandit-action@v1
+        uses: PyCQA/bandit-action@7687045480d3dbf7659af4006b10f779a0671e15
         with:
           targets: src
