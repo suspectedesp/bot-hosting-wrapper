@@ -4,9 +4,9 @@
 A simple yet powerful Python wrapper for bot-hosting.net's API 
 
 # 🚀Information
-Version 2.0 uses bot-hosting.net's official [REST API](https://bot-hosting.net/api), which is in public beta, so endpoints and responses may still change. It works from any computer, not only from bot-hosting.net's nodes.
+Version 2.0 uses bot-hosting.net's official [REST API](https://bot-hosting.net/api), which is in public beta, so endpoints and responses may still change. It no longer has to run on bot-hosting.net's nodes.
 
-⚠️ Important: Version 1.x no longer works, because the endpoints it used were removed. See [Upgrading from 1.x](#upgrading-from-1x).
+⚠️ Important: Version 1.x no longer works, because the endpoints it used were removed and the old panel shuts down on January 1st, 2027. See [Upgrading from 1.x](#upgrading-from-1x).
 
 This is maintained by @suspectedesp on Github
 
