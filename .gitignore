@@ -156,3 +156,5 @@ bot-hosting-wrapper.code-workspace
 testing/
 .vscode/settings.json
 .idea/
+
+docs/
