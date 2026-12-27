@@ -1,99 +1,69 @@
-import requests
-import sys
+"""A small console view of your deployments."""
 
-from datetime import datetime, timezone
-from os import name as os_name, system
+import sys
+from typing import Any
+
+from ._sync.client import Client
+
 
 class Interactive:
-    def __init__(self, auth_id):
-        """
-        Initializes the interactive Class
-        Args:
-            auth_id (str): The auth id of the account.
-        """
-        self.auth_id = auth_id
-        self._headers = {
-            "Authorization": self.auth_id,
-            "content-type": "application/json"
-        }
+    """Shows deployments in the console and asks which one to look at."""
 
-
-    @staticmethod
-    def cls():
-        if os_name == 'nt':
-            if sys.stdout.isatty():  # cause for some older versions it wont work properly
-                try:
-                    print("\033[H\033[J", end="") # "magic" ansi sequence
-                except:
-                    system('cls')
-            else:
-                system('cls')
-        else:
-            print("\033[H\033[J", end="")
-
+    def __init__(self, client: Client) -> None:
+        self._client = client
 
     def get_info(self) -> None:
+        """List your deployments, ask for one and print its details.
+
+        Scope: deployments:read.
         """
-        First gets all your servers, then you can select a certain one, and it shows you the specific info about it
-        Such as: Renewal, Identifier, Server ID, if its suspended, etc.
-        """
-        url_list = "https://bot-hosting.net/api/servers"
-        response_list = requests.get(url_list, headers=self._headers, timeout=6)
-        if response_list.status_code != 200:
-            print(f"Error: {response_list.status_code}")
-            print("Response:")
-            print(response_list.text)
+        deployments = self._client.deployments.list(brief=True)["deployments"]
+        if not deployments:
+            print("There are no deployments on this account.")
             return
 
-        server_list = response_list.json()
-        print("Available Servers:")
+        print("Available deployments:")
+        for number, deployment in enumerate(deployments, start=1):
+            print(f"{number}. {deployment['name']} ({deployment['id']})")
 
-        for index, server_info in enumerate(server_list, start=1):
-            print(f"{index}. Server ID: {server_info['serverid']}, Name: {server_info['name']}")
+        details = self._client.deployments.get(_choose([row["id"] for row in deployments]))
+        _clear()
+        _show(details)
 
-        print("Select your server ID or list number: ")
-        selection_input = input("[>]")
-        self.cls()
 
-        try:
-            selection = int(selection_input)
-            selected_server_id = str(server_list[selection - 1]['serverid'])
-        except (ValueError, IndexError):
-            selected_server_id = selection_input
+def _choose(ids: list[str]) -> str:
+    print("Select a number or an ID:")
+    while True:
+        answer = input("[>] ").strip()
+        if answer in ids:
+            return answer
+        if answer.isdecimal() and 1 <= int(answer) <= len(ids):
+            return ids[int(answer) - 1]
+        print(f"Enter a number between 1 and {len(ids)}, or an ID from the list.")
 
-        url_details = f"https://bot-hosting.net/api/servers/{selected_server_id}"
-        response_details = requests.get(url_details, headers=self._headers, timeout=6)
-        if response_details.status_code != 200:
-            print(f"Error: {response_details.status_code}")
-            print("Response:")
-            print(response_details.text)
-            return
 
-        data = response_details.json()
+def _clear() -> None:
+    if sys.stdout.isatty():
+        print("\033[H\033[J", end="")
 
-        identifier = data.get("identifier")
-        suspended = data.get("suspended")
-        name = data.get("name")
-        coins_per_month = data.get("plan", {}).get("coinsPerMonth")
-        cpu = data.get("plan", {}).get("cpu")
-        storage = data.get("plan", {}).get("storage")
-        ram = data.get("plan", {}).get("ram")
 
-        next_renewal = data.get("nextRenewal")
-        if not next_renewal:
-            print("Error: 'nextRenewal' is missing/None")
-            return
+def _show(deployment: dict[str, Any]) -> None:
+    resources = deployment.get("resources") or {}
+    startup = deployment.get("startup") or {}
+    domains = deployment.get("domains") or {}
+    runtime = " ".join(
+        part for part in (startup.get("runtime"), startup.get("runtimeVersion")) if part
+    )
+    _print_line("Name", deployment.get("name"))
+    _print_line("ID", deployment.get("id"))
+    _print_line("State", deployment.get("state"))
+    _print_line("Status", deployment.get("status"))
+    _print_line("Runtime", runtime or None)
+    _print_line("RAM", resources.get("ramMB"), " MB")
+    _print_line("CPU", resources.get("cpuPercent"), "%")
+    _print_line("Storage", resources.get("storageMB"), " MB")
+    _print_line("URL", domains.get("url"))
 
-        renewal_numeric = int(''.join(c for c in str(next_renewal) if c.isdigit()))
-        unix_timestamp = renewal_numeric / 1000
-        renewal_date = datetime.fromtimestamp(unix_timestamp, timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')
 
-        print(f"Identifier: {identifier}")
-        print(f"Server ID: {selected_server_id}")
-        print(f"Is suspended?: {suspended}")
-        print(f"Server Name: {name}")
-        print(f"Coins per month: {coins_per_month}")
-        print(f"Storage: {storage} MB")
-        print(f"Ram: {ram} MB")
-        print(f"CPU: {cpu}%")
-        print(f"Next Renewal: {renewal_date}")
+def _print_line(label: str, value: object, unit: str = "") -> None:
+    print(f"{label}: -" if value is None else f"{label}: {value}{unit}")

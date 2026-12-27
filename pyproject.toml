@@ -1,21 +1,27 @@
 [project]
 name = "bot_hosting_wrapper"
-version = "1.4"
+version = "2.0.0"
 authors = [
   { name="Bubblegum" },
 ]
-description = "A simple API Wrapper for bot-hosting.net"
+description = "A Python wrapper for the bot-hosting.net REST API"
 readme = "README.md"
-requires-python = ">=3.8"
+requires-python = ">=3.11"
+license = "PolyForm-Noncommercial-1.0.0"
+license-files = ["LICENSE"]
 classifiers = [
-    "Programming Language :: Python :: 3.10",
-    "License :: Public Domain",
     "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Typing :: Typed",
 ]
 dependencies = [
-    "requests>=2.26.0",
-    "colorama>=0.4.4",
-    "aiohttp>=3.10.5",
+    "httpx>=0.28,<1",
 ]
 
 [project.urls]
@@ -23,5 +29,30 @@ Repository = "https://github.com/suspectedesp/bot-hosting-wrapper/"
 Bot-Hosting = "https://bot-hosting.net/"
 
 [build-system]
-requires = ["setuptools>=61.0"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
+
+[dependency-groups]
+dev = ["pytest", "mypy", "ruff", "build"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+bot_hosting_wrapper = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.mypy]
+files = ["src"]
+strict = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "ASYNC"]
+# "timeout" is passed on to httpx, which handles it.
+ignore = ["ASYNC109"]

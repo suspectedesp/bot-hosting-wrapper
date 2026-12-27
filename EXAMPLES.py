@@ -1,56 +1,63 @@
-# THIS MAY OR MAY NOT BE UP-TO-DATE, SORRY ~ suspectedesp
+"""Examples for bot_hosting_wrapper. They only read, so nothing on your account changes.
 
-import bot_hosting_wrapper
-from bot_hosting_wrapper import Account, Server, Interactive, Panel
+Create an API key at https://bot-hosting.net/dash/developer with the scopes account:read and
+deployments:read, and set it as the environment variable BOT_HOSTING_API_KEY.
+"""
 
-def main() -> None:
-    bot_hosting_wrapper.LOGGING_ENABLED = False
-    auth_id = input("Enter your auth id: ")
-    api_key = input("Enter your API key for Panel: ") # https://control.bot-hosting.net/account/api
-    acc = Account(auth_id)
-    serv = Server(auth_id)
-    server_id = 123
-    panel = Panel(api_key, server_id) # server_id is optional 
-    #interactive includes console/input required stuff like the old version did
-    interactive = Interactive(auth_id)
-    interactive.get_info()
-    server_identifier = input("\nEnter server name or identifier to get UUID: ")
-    server_uuid = panel.get_server_uuid(identifier=server_identifier) or panel.get_server_uuid(name=server_identifier)
-    print(f"UUID for {server_identifier}: {server_uuid}")
-    # Delete a specific server by ID
-    # serv.delete("serverid") # Uncomment and replace "serverid" with the actual server ID if needed
-    # show all servers
-    serv.show()
-    # Get specific information about a server (example: next renewal date)
-    server_info = serv.get_info(everything=False, specific_info="nextrenewal", selected_server_id="serverid")
-    print(server_info)
-    
-    info = Server.get_info(everything=True, selected_server_id="12345")
-    print(info)
+import asyncio
 
-    # Get only the server's CPU usage
-    cpu = Server.get_info(specific_info="cpu", selected_server_id="12345")
-    print(cpu)
+from bot_hosting_wrapper import (
+    AsyncClient,
+    Client,
+    Interactive,
+    PermissionDeniedError,
+    RateLimitError,
+)
 
-    # Handle errors properly
-    response = Server.get_info(specific_info="invalid_key", selected_server_id="12345")
-    if "error" in response:
-        print(f"Error: {response['message']}")
-    # Get current coins amount
-    acc.coins_amount()
-    # Get account overview
-    acc.about()
-    # Check if AUTH ID is valid
-    valid_auth = acc.id_check()
-    print(valid_auth)    
-    # Generate a new SFTP password (careful, this resets the SFTP password)
-    # acc.sftp_pass()    
-    # Change server's coding language (example: change to Python)
-    # serv.change_language(language="python") # Uncomment if needed    
-    # Get affiliate data
-    affiliate_data = acc.affiliate_data()
-    print("Coins per referral:", affiliate_data.coinsPerReferral)
-    print("Enabled:", affiliate_data.enabled)
-    print("Link:", affiliate_data.link)
-    print("Number of uses:", affiliate_data.uses)
-main()
+
+def show_account(client: Client) -> None:
+    account = client.account.get()
+    print(f"{account['username']} has {account['creditsCents'] / 100:.2f} in credits")
+
+
+def show_deployments(client: Client) -> None:
+    for deployment in client.deployments.list()["deployments"]:
+        print(f"{deployment['name']}: {deployment['state']} ({deployment['id']})")
+
+
+def show_logs(client: Client) -> None:
+    for deployment in client.deployments.list(brief=True)["deployments"]:
+        logs = client.deployments.logs(deployment["id"], size=5)
+        print(f"Last lines of {deployment['name']}:")
+        print("\n".join(logs["lines"]))
+
+
+def handle_errors(client: Client) -> None:
+    try:
+        client.deployments.list()
+    except PermissionDeniedError as error:
+        print(f"The key lacks a scope: {error.message}")
+    except RateLimitError as error:
+        print(f"Too many requests, try again in {error.retry_after} seconds")
+    else:
+        print(f"{client.rate_limit_remaining} requests left in this minute")
+
+
+async def show_usage() -> None:
+    async with AsyncClient() as client:
+        deployments = (await client.deployments.list(brief=True))["deployments"]
+        usage = await asyncio.gather(
+            *(client.deployments.resources(deployment["id"]) for deployment in deployments)
+        )
+        for deployment, resources in zip(deployments, usage, strict=True):
+            print(f"{deployment['name']}: {resources['cpu']['usedPercent']}% CPU")
+
+
+if __name__ == "__main__":
+    with Client() as client:
+        show_account(client)
+        show_deployments(client)
+        show_logs(client)
+        handle_errors(client)
+        Interactive(client).get_info()
+    asyncio.run(show_usage())

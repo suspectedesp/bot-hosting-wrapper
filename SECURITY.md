@@ -1,17 +1,16 @@
 # Security Policy
 
 ## Supported Versions
-Note: The following Table may or may not be outdated, generally speaking, only the latest release in the releases tab is support as long as it isnt marked as beta or similar.
+Only the latest release in the releases tab is supported, as long as it isn't marked as beta or similar.
 | Version | Supported          |
 | ------- | ------------------ |
-| 1.3   | :white_check_mark: |
-| 1.3-BETA   | :x: |
-| 1.2.2   | :x: |
-| 1.2.1   | :x: |
-| 1.1.5   | :x:                |
-| 1.1.0   | :x:                |
-| 1.0.4   | :x: |
-| 1.0.3   | :x:                |
+| 2.0   | :white_check_mark: |
+| 1.4 and older   | :x: |
+
+Version 1.x no longer works, because bot-hosting.net removed the endpoints it used.
+
+## Protecting your API key
+An API key can do everything its scopes allow on your account. Give it only the scopes you need and never put it in an issue, a commit or a log. If a key leaks, revoke it at once in the [developer settings](https://bot-hosting.net/dash/developer).
 
 ## Reporting a Vulnerability
 If you discover a security vulnerability, please report it by opening an issue in our repository.

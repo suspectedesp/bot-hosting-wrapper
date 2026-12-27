@@ -153,7 +153,8 @@ cython_debug/
 
 # Bot-hosting-wrapper specific template
 bot-hosting-wrapper.code-workspace
-tests/
 testing/
 .vscode/settings.json
 .idea/
+
+docs/
