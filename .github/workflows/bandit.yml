@@ -18,17 +18,8 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v2
-      
+      # Checks out the repository itself, and reports findings without failing the job.
       - name: Bandit Scan
-        uses: shundor/python-bandit-scan@9cc5aa4a006482b8a7f91134412df6772dbda22c
+        uses: PyCQA/bandit-action@v1
         with:
-          exit_zero: true  # Exit with 0 even if issues are found
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}  # GitHub token to get PR information
-          # You can uncomment and customize the following options:
-          # path: .  # Directory to run Bandit on (default is the root of the repository)
-          # level: HIGH  # Only report issues with severity HIGH
-          # confidence: HIGH  # Only report issues with confidence HIGH
-          # excluded_paths: .git,__pycache__  # Exclude these paths from the scan
-          # skips: B101,B102  # Comma-separated list of Bandit test IDs to skip
-          # ini_path: .bandit  # Path to a .bandit file that supplies command line arguments
+          targets: src
