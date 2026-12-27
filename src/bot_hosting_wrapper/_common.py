@@ -67,6 +67,11 @@ def drop_unset(values: Mapping[str, Any] | None) -> dict[str, Any] | None:
     return {name: value for name, value in values.items() if value is not UNSET}
 
 
+def wait_timeout(wait_seconds: int | Unset, *, default: float | None = None) -> float | None:
+    """Return a request timeout that outlasts the time the server itself waits."""
+    return default if isinstance(wait_seconds, Unset) else wait_seconds + 30
+
+
 def rate_limit_remaining(response: httpx.Response) -> int | None:
     try:
         return int(response.headers["X-RateLimit-Remaining"])

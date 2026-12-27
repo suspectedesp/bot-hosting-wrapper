@@ -21,7 +21,9 @@ def error_reply(status: int, code: str, **headers: str) -> httpx.Response:
 def make_client(
     sleeps: list[float],
 ) -> Callable[..., tuple[AsyncClient, list[httpx.Request]]]:
-    def make(replies: Iterable[Reply], **options: object) -> tuple[AsyncClient, list[httpx.Request]]:
+    def make(
+        replies: Iterable[Reply], **options: object
+    ) -> tuple[AsyncClient, list[httpx.Request]]:
         queue = iter(replies)
         requests: list[httpx.Request] = []
 
@@ -185,7 +187,10 @@ async def test_rate_limit_remaining(make_client):
 
 async def test_429_retries_then_succeeds(make_client, sleeps):
     client, requests = make_client(
-        [error_reply(429, "rate_limited", **{"Retry-After": "7"}), httpx.Response(200, json={"ok": 1})]
+        [
+            error_reply(429, "rate_limited", **{"Retry-After": "7"}),
+            httpx.Response(200, json={"ok": 1}),
+        ]
     )
     assert await client.request("POST", "/x") == {"ok": 1}
     assert len(requests) == 2
@@ -227,7 +232,11 @@ async def test_post_503_not_retried(make_client):
 
 async def test_get_503_retried(make_client, sleeps):
     client, requests = make_client(
-        [error_reply(503, "node_error"), error_reply(502, "node_error"), httpx.Response(200, json={"ok": 1})]
+        [
+            error_reply(503, "node_error"),
+            error_reply(502, "node_error"),
+            httpx.Response(200, json={"ok": 1}),
+        ]
     )
     assert await client.request("GET", "/x") == {"ok": 1}
     assert len(requests) == 3

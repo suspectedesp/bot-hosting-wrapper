@@ -8,6 +8,7 @@ from typing import Any, Self
 import httpx
 
 from .. import _common, errors
+from . import resources
 
 
 class AsyncClient:
@@ -35,6 +36,17 @@ class AsyncClient:
             follow_redirects=False,
             transport=transport,
         )
+        self.account = resources.AsyncAccount(self)
+        self.backups = resources.AsyncBackups(self)
+        self.databases = resources.AsyncDatabases(self)
+        self.deployments = resources.AsyncDeployments(self)
+        self.docs = resources.AsyncDocs(self)
+        self.env = resources.AsyncEnv(self)
+        self.files = resources.AsyncFiles(self)
+        self.packages = resources.AsyncPackages(self)
+        self.projects = resources.AsyncProjects(self)
+        self.runtimes = resources.AsyncRuntimes(self)
+        self.templates = resources.AsyncTemplates(self)
 
     def __repr__(self) -> str:
         return f"<{type(self).__name__} base_url={str(self._http.base_url)!r}>"
