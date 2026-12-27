@@ -115,8 +115,7 @@ class Deployments(Resource):
         ``source`` is ``blank``, ``github`` or ``template``. A database engine as ``runtime``
         creates a database and needs ``blank``. Without sizes it gets a share of the free pool.
 
-        ``env`` is sent as a JSON object. The API reference does not show its format clearly, so
-        this is unverified. ``client.env.set`` is the documented way to set variables.
+        ``env`` holds variables to set. For a template they fill the ones it declares.
         """
         body = {
             "name": name,
@@ -208,6 +207,7 @@ class Deployments(Resource):
 
         ``accept_terms=True`` accepts, on behalf of the account owner, the terms of the AI provider
         and of the models used (https://kilo.ai/terms). The key is returned only this once.
+        ``cap_tokens`` is the monthly budget, at least 100,000.
         """
         body = {"acceptTerms": accept_terms, "model": model, "capTokens": cap_tokens}
         path = build_path("/deployments/{id}/ai", id=id)
@@ -357,7 +357,8 @@ class Deployments(Resource):
         """Destructive. Run a shell command in the container. Scope: deployments:shell.
 
         Returns the exit code and output. ``timeout`` is in seconds, 90 by default, and the API
-        cuts the request after about 100. Limited to 30 commands per minute.
+        cuts the request after about 100. ``max_chars`` is at least 500. Limited to 30 commands per
+        minute.
         """
         return self._request(
             "POST",
@@ -379,7 +380,10 @@ class Deployments(Resource):
     def update_ai(
         self, id: str, *, model: str | Unset = UNSET, cap_tokens: int | Unset = UNSET
     ) -> dict[str, Any]:
-        """Change the AI model or monthly budget. Owner only. Scope: deployments:write."""
+        """Change the AI model or monthly budget. Owner only. Scope: deployments:write.
+
+        ``cap_tokens`` is at least 100,000.
+        """
         path = build_path("/deployments/{id}/ai", id=id)
         body = {"model": model, "capTokens": cap_tokens}
         return self._request("PATCH", path, body=body)
@@ -591,7 +595,10 @@ class Files(Resource):
     def read_many(
         self, id: str, paths: Sequence[str], *, max_bytes: int | Unset = UNSET
     ) -> dict[str, Any]:
-        """Read several files. ``max_bytes`` is the total for all of them. Scope: files:read."""
+        """Read several files. Scope: files:read.
+
+        ``max_bytes`` is the total for all of them, at least 1000.
+        """
         url = build_path("/deployments/{id}/files/read-many", id=id)
         return self._request("POST", url, body={"paths": paths, "maxBytes": max_bytes})
 
