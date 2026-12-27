@@ -315,7 +315,8 @@ class Deployments(Resource):
     ) -> dict[str, Any]:
         """Search older console lines for a word or regular expression. Scope: deployments:read.
 
-        ``lines`` is how far back to look, ``context`` how many lines to return around each hit.
+        ``lines`` is how far back to look, at least 100. ``context`` is how many lines to return
+        around each hit.
         """
         query = {"pattern": pattern, "lines": lines, "context": context}
         path = build_path("/deployments/{id}/logs/search", id=id)
