@@ -38,9 +38,12 @@ UNSET: Final = Unset.UNSET
 
 
 def resolve_api_key(api_key: str | None) -> str:
-    key = api_key or os.environ.get(API_KEY_VARIABLE)
+    key = (api_key or os.environ.get(API_KEY_VARIABLE) or "").strip()
     if not key:
         raise ValueError(f"Pass an API key or set the {API_KEY_VARIABLE} environment variable.")
+    if " " in key or not key.isprintable():
+        # Rejected here, because the error httpx raises for it would contain the key.
+        raise ValueError("The API key contains spaces or control characters.")
     return key
 
 

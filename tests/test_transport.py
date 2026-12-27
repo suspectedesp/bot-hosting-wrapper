@@ -73,6 +73,24 @@ async def test_missing_key(monkeypatch, value):
         AsyncClient(value)
 
 
+async def test_key_is_stripped():
+    def handler(request):
+        assert request.headers["Authorization"] == "Bearer bhk_test"
+        return httpx.Response(200, json={})
+
+    async with AsyncClient(" bhk_test\r\n", transport=httpx.MockTransport(handler)) as client:
+        await client.request("GET", "/account")
+
+
+@pytest.mark.parametrize("key", ["bhk_\ntest", "bhk_ test", "bhk_\0test"])
+async def test_malformed_key_is_rejected_without_showing_it(key):
+    # httpx would quote the whole header, including the key, in its own error.
+    with pytest.raises(ValueError) as caught:
+        AsyncClient(key)
+    assert "bhk_" not in str(caught.value)
+    assert "test" not in str(caught.value)
+
+
 @pytest.mark.parametrize(
     ("status", "code", "expected"),
     [
