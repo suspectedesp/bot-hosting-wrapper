@@ -82,7 +82,7 @@ Need function documentation, known issues or coding usage? Check out the wiki un
 
 You may use, change and share this software for noncommercial purposes, such as personal projects, study and research. Commercial use is not covered. The full terms are in the [LICENSE](https://github.com/suspectedesp/bot-hosting-wrapper/blob/main/LICENSE) file, and they are what counts.
 
-This applies from version 2.0. Versions up to 1.4 were released under the Unlicense.
+This applies from version 2.0. Version 1.4 was released under the Unlicense, and versions up to 1.3 under the MIT License.
 
 ## Contributing
 - Follow these simple steps for contributing via [Github](https://github.com/suspectedesp/bot-hosting-wrapper)
